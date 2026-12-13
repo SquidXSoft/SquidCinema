@@ -1,3 +1,20 @@
+## 0.4.3 — Collection artwork picker
+- Added native image-file browsing for custom collection artwork.
+- Kept manual artwork path entry as an alternative.
+- Includes media file picker, media removal restoration and responsive layout improvements.
+
+## 0.4.2 — Media picker and responsive fixes
+- Restored the media removal workflow and retained explicit permanent-delete confirmation.
+- Added native multi-file selection for media imports through the Tauri dialog plugin.
+- Kept folder import available alongside individual file selection.
+- Improved responsive layout sizing for wide desktops, tablets and phones.
+
+## 0.4.1 — Responsive layout
+- Expanded desktop content to use available window width.
+- Responsive media grid and poster sizing for monitors, laptops, tablets and phones.
+- Compact tablet navigation rail and horizontally scrollable mobile navigation.
+- Removed fixed 760px minimum body width to prevent horizontal overflow.
+
 # Changelog
 
 ## 0.4.0 — Personalization Update

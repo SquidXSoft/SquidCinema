@@ -1,7 +1,7 @@
 {
   "name": "squidcinema",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.3",
   "type": "module",
   "description": "A local-first media center by Squid Software.",
   "author": "Squid Software",
@@ -23,7 +23,8 @@
     "@tauri-apps/api": "^2.5.0",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "@tauri-apps/plugin-dialog": "^2.2.2"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.5.0",

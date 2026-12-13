@@ -30,6 +30,29 @@ fn classify(ext:&str)->Option<&'static str>{match ext {"mp4"|"mkv"|"avi"|"mov"|"
 fn walk(path:&Path, found:&mut Vec<PathBuf>, depth:u8){if depth>12{return} let Ok(entries)=fs::read_dir(path) else{return};for entry in entries.flatten(){let p=entry.path();if p.is_dir(){walk(&p,found,depth+1)}else if p.is_file(){if let Some(ext)=p.extension().and_then(|x|x.to_str()).map(|x|x.to_ascii_lowercase()){if classify(&ext).is_some(){found.push(p)}}}}}
 #[tauri::command]
 pub fn add_library_folder(app:AppHandle,path:String,category:String)->Result<usize,String>{let p=PathBuf::from(path.trim());if !p.is_dir(){return Err("Ce dossier n'existe pas ou n'est pas accessible.".into())}let canonical=fs::canonicalize(&p).map_err(|e|e.to_string())?;app.asset_protocol_scope().allow_directory(&canonical,true).map_err(|e|e.to_string())?;let c=database::connect(&app)?;c.execute("INSERT OR IGNORE INTO library_folders(path) VALUES(?1)",[canonical.to_string_lossy().to_string()]).map_err(|e|e.to_string())?;let mut files=Vec::new();walk(&canonical,&mut files,0);let tx=c.unchecked_transaction().map_err(|e|e.to_string())?;let mut count=0;for file in files{let ext=file.extension().and_then(|x|x.to_str()).unwrap_or("").to_ascii_lowercase();let detected=classify(&ext).unwrap_or("videos");let category=if category=="all" {detected} else {category.as_str()};let title=file.file_stem().and_then(|x|x.to_str()).unwrap_or("Média").to_string();let path=file.to_string_lossy().to_string();if tx.execute("INSERT OR IGNORE INTO media_items(path,title,category,extension) VALUES(?1,?2,?3,?4)",params![path,title,category,ext]).map_err(|e|e.to_string())? > 0 {count+=1}}tx.commit().map_err(|e|e.to_string())?;Ok(count)}
+
+#[tauri::command]
+pub fn add_media_files(app:AppHandle,paths:Vec<String>,category:String)->Result<usize,String>{
+    if paths.is_empty(){return Ok(0)}
+    let c=database::connect(&app)?;
+    let tx=c.unchecked_transaction().map_err(|e|e.to_string())?;
+    let mut count=0usize;
+    for raw in paths {
+        let input=PathBuf::from(raw.trim());
+        if !input.is_file(){continue}
+        let canonical=fs::canonicalize(&input).map_err(|e|e.to_string())?;
+        let ext=canonical.extension().and_then(|x|x.to_str()).unwrap_or("").to_ascii_lowercase();
+        let detected=classify(&ext).ok_or_else(||format!("Format non pris en charge : {ext}"))?;
+        let chosen=if category=="all" {detected} else {category.as_str()};
+        let title=canonical.file_stem().and_then(|x|x.to_str()).unwrap_or("Média").to_string();
+        let file_path=canonical.to_string_lossy().to_string();
+        if let Some(parent)=canonical.parent(){app.asset_protocol_scope().allow_directory(parent,true).map_err(|e|e.to_string())?;}
+        if tx.execute("INSERT OR IGNORE INTO media_items(path,title,category,extension) VALUES(?1,?2,?3,?4)",params![file_path,title,chosen,ext]).map_err(|e|e.to_string())?>0 {count+=1;}
+    }
+    tx.commit().map_err(|e|e.to_string())?;
+    Ok(count)
+}
+
 #[tauri::command]
 pub fn remove_library_folder(app:AppHandle,id:i64)->Result<(),String>{let c=database::connect(&app)?;let path:String=c.query_row("SELECT path FROM library_folders WHERE id=?1",[id],|r|r.get(0)).map_err(|e|e.to_string())?;c.execute("DELETE FROM library_folders WHERE id=?1",[id]).map_err(|e|e.to_string())?;c.execute("DELETE FROM media_items WHERE path LIKE ?1",[format!("{}%",path)]).map_err(|e|e.to_string())?;Ok(())}
 #[tauri::command]
