@@ -1,19 +1,21 @@
-# Build SquidCinema for Windows
+# SquidCinema 0.4.0 — Windows MSI build
 
-The repository includes `.github/workflows/windows-build.yml`.
+Requirements: Windows 10/11 x64, Node.js 22, npm 10+, Rust stable + Cargo, and WebView2 Runtime.
 
-1. Push the project to a GitHub repository on `main` or `develop`.
-2. Open the repository's **Actions** tab.
-3. Select **SquidCinema Windows Build** and open the latest run.
-4. Wait for the `Build Windows installer (NSIS)` job to finish successfully.
-5. Download the `SquidCinema-0.1.0-Windows-Installer` artifact at the bottom of the run summary.
-6. Extract the artifact ZIP; it contains the Windows `.exe` installer.
+```powershell
+npm ci
+npm run typecheck
+npm run build
+cargo check --manifest-path src-tauri/Cargo.toml
+npm run tauri:build -- --bundles msi
+```
 
-The workflow builds on a GitHub-hosted Windows runner. It does not publish a public GitHub Release; it uploads a temporary build artifact retained for 14 days.
+The installer is emitted under `src-tauri/target/release/bundle/msi/`. Distribution is MSI-only.
 
+## FFmpeg thumbnails
 
-## Windows MSI icon configuration
+Install a Windows FFmpeg build and ensure `ffmpeg.exe` is available on `PATH`. The thumbnail tool extracts five frames to SquidCinema's application-data `artwork` directory. It does not modify the source media. If FFmpeg is not installed, the app displays an actionable error.
 
-The Tauri bundle configuration explicitly includes the icon files under
-`src-tauri/icons/`, including `icons/icon.ico`. Keep these files in the repository.
-The Windows workflow builds MSI only using `--bundles msi`.
+## Release validation
+
+Test a clean install and upgrade over an existing version; profile preference persistence; palette persistence per profile; collection create/rename/delete, description, artwork and membership; daily suggestion and reroll; thumbnail extraction and selection; safe media removal; and playback progress. Confirm the MSI is the only distributed installer artifact.
