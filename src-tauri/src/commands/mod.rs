@@ -33,6 +33,18 @@ pub fn add_library_folder(app:AppHandle,path:String,category:String)->Result<usi
 #[tauri::command]
 pub fn remove_library_folder(app:AppHandle,id:i64)->Result<(),String>{let c=database::connect(&app)?;let path:String=c.query_row("SELECT path FROM library_folders WHERE id=?1",[id],|r|r.get(0)).map_err(|e|e.to_string())?;c.execute("DELETE FROM library_folders WHERE id=?1",[id]).map_err(|e|e.to_string())?;c.execute("DELETE FROM media_items WHERE path LIKE ?1",[format!("{}%",path)]).map_err(|e|e.to_string())?;Ok(())}
 #[tauri::command]
+pub fn remove_media(app:AppHandle,id:i64,delete_file:bool)->Result<(),String>{
+    let c=database::connect(&app)?;
+    let path:String=c.query_row("SELECT path FROM media_items WHERE id=?1",[id],|r|r.get(0)).map_err(|e|e.to_string())?;
+    if delete_file {
+        let file=PathBuf::from(&path);
+        if file.is_file(){ fs::remove_file(&file).map_err(|e|format!("Impossible de supprimer le fichier original: {e}"))?; }
+    }
+    c.execute("DELETE FROM media_items WHERE id=?1",[id]).map_err(|e|e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
 pub fn list_media(app:AppHandle,category:String,query:String)->Result<Vec<MediaItem>,String>{let c=database::connect(&app)?;let mut s=c.prepare("SELECT id,path,title,category,extension FROM media_items WHERE (?1='all' OR category=?1) AND title LIKE ?2 ORDER BY title COLLATE NOCASE").map_err(|e|e.to_string())?;let rows=s.query_map(params![category,format!("%{}%",query)],|r|Ok(MediaItem{id:r.get(0)?,path:r.get(1)?,title:r.get(2)?,category:r.get(3)?,extension:r.get(4)?})).map_err(|e|e.to_string())?;rows.collect::<Result<Vec<_>,_>>().map_err(|e|e.to_string())}
 #[tauri::command]
 pub fn toggle_watchlist(app:AppHandle,profile_id:i64,media_id:i64)->Result<bool,String>{let c=database::connect(&app)?;let exists:i64=c.query_row("SELECT COUNT(*) FROM watchlist WHERE profile_id=?1 AND media_id=?2",params![profile_id,media_id],|r|r.get(0)).map_err(|e|e.to_string())?;if exists>0{c.execute("DELETE FROM watchlist WHERE profile_id=?1 AND media_id=?2",params![profile_id,media_id]).map_err(|e|e.to_string())?;Ok(false)}else{c.execute("INSERT INTO watchlist(profile_id,media_id) VALUES(?1,?2)",params![profile_id,media_id]).map_err(|e|e.to_string())?;Ok(true)}}

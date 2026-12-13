@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.3.0 — Integrated Video Playback
-- Added an integrated video player using the Windows WebView2 media pipeline.
-- Added per-profile playback progress persistence and resume support.
-- Enabled Tauri asset protocol access only for folders explicitly added to the media library.
-- Changed Windows distribution target to MSI (WiX).
+## 0.4.0 — Personalization Update
+- Ajout de la suppression individuelle des médias depuis leur carte.
+- Deux choix explicites : retirer de SquidCinema en conservant le fichier, ou supprimer aussi le fichier original du disque.
+- Suppression des références SQLite associées (watchlist et progression) grâce aux clés étrangères.
+- Distribution Windows configurée pour produire uniquement un installateur MSI.
 
-## 0.2.0
-- Functional local media library, scanning, profiles, collections and watchlist.
+## 0.3.0 — Video Playback
+- Lecteur vidéo intégré WebView avec sauvegarde de progression.
+- Bibliothèque locale et watchlist.
