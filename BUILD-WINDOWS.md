@@ -10,3 +10,10 @@ The repository includes `.github/workflows/windows-build.yml`.
 6. Extract the artifact ZIP; it contains the Windows `.exe` installer.
 
 The workflow builds on a GitHub-hosted Windows runner. It does not publish a public GitHub Release; it uploads a temporary build artifact retained for 14 days.
+
+
+## Windows MSI icon configuration
+
+The Tauri bundle configuration explicitly includes the icon files under
+`src-tauri/icons/`, including `icons/icon.ico`. Keep these files in the repository.
+The Windows workflow builds MSI only using `--bundles msi`.

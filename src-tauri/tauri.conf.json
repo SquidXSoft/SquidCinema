@@ -40,6 +40,13 @@
     "category": "Entertainment",
     "shortDescription": "Your personal media universe",
     "longDescription": "A local-first media center by Squid Software.",
-    "copyright": "© Squid Software"
+    "copyright": "© Squid Software",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ]
   }
 }
