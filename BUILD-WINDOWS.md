@@ -2,13 +2,6 @@
 
 Requirements: Windows 10/11 x64, Node.js 22, npm 10+, Rust stable + Cargo, and WebView2 Runtime.
 
-```powershell
-npm ci
-npm run typecheck
-npm run build
-cargo check --manifest-path src-tauri/Cargo.toml
-npm run tauri:build -- --bundles msi
-```
 
 The installer is emitted under `src-tauri/target/release/bundle/msi/`. Distribution is MSI-only.
 
