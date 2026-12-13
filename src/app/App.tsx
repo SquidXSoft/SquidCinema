@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Activity, AudioLines, Bookmark, Clapperboard, Compass, Film, FolderPlus, House, Languages, Library, LockKeyhole, MonitorPlay, Plus, Search, Settings, Sparkles, Tv, Users, Video, X, Trash2, Pencil, Folder, RefreshCw, HardDrive, Music2, Play, ListPlus } from "lucide-react";
+import { Activity, AudioLines, Bookmark, Clapperboard, Compass, Film, FolderPlus, House, Languages, Library, LockKeyhole, MonitorPlay, Plus, Search, Settings, Sparkles, Tv, Users, Video, X, Trash2, Pencil, Folder, HardDrive, Music2 } from "lucide-react";
 import type { Language, Profile, ProfileKind } from "./types";
 import { t } from "../locales/translations";
 
