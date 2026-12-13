@@ -1,6 +1,6 @@
 [package]
 name = "squidcinema"
-version = "0.1.0"
+version = "0.2.0"
 description = "SquidCinema — Your entertainment. Your universe."
 authors = ["Squid Software"]
 edition = "2021"
