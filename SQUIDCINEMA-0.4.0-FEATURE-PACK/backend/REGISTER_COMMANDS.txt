@@ -1,0 +1,11 @@
+Add these functions to the Tauri invoke handler:
+feature_commands::get_profile_preferences,
+feature_commands::save_profile_preferences,
+feature_commands::update_collection_details,
+feature_commands::add_media_to_collection,
+feature_commands::remove_media_from_collection,
+feature_commands::list_collection_media,
+feature_commands::get_daily_suggestion,
+feature_commands::reroll_daily_suggestion,
+feature_commands::set_media_thumbnail,
+feature_commands::extract_thumbnail_candidates
