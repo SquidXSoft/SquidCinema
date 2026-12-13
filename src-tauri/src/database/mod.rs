@@ -22,6 +22,8 @@ pub fn initialize(app: &tauri::AppHandle) -> Result<(), String> {
     CREATE TABLE IF NOT EXISTS media_items(id INTEGER PRIMARY KEY AUTOINCREMENT,path TEXT NOT NULL UNIQUE,title TEXT NOT NULL,category TEXT NOT NULL,extension TEXT NOT NULL,modified_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE IF NOT EXISTS watchlist(profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,media_id INTEGER NOT NULL REFERENCES media_items(id) ON DELETE CASCADE,added_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(profile_id,media_id));
     CREATE TABLE IF NOT EXISTS collections(id INTEGER PRIMARY KEY AUTOINCREMENT,profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,name TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,UNIQUE(profile_id,name));
-    INSERT OR IGNORE INTO schema_migrations(version) VALUES(1);") .map_err(|e| e.to_string())?;
+    CREATE TABLE IF NOT EXISTS playback_progress(profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,media_id INTEGER NOT NULL REFERENCES media_items(id) ON DELETE CASCADE,position_seconds REAL NOT NULL DEFAULT 0,duration_seconds REAL NOT NULL DEFAULT 0,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(profile_id,media_id));
+    INSERT OR IGNORE INTO schema_migrations(version) VALUES(1);
+    INSERT OR IGNORE INTO schema_migrations(version) VALUES(2);") .map_err(|e| e.to_string())?;
     Ok(())
 }
